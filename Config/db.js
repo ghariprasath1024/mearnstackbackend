@@ -1,12 +1,13 @@
-let mongoose = require("mongoose");
+const mongoose = require("mongoose");
+
 const connectDB = async () => {
-  await mongoose
-    .connect(process.env.MONGO_URL)
-    .then(() => {
-      console.log("Database connected successfully");
-    })
-    .catch((err) => {
-      console.log("Mongodb error", err);
-    });
+  const { MONGO_URL } = process.env;
+  if (!MONGO_URL) {
+    throw new Error("MONGO_URL is not configured.");
+  }
+
+  await mongoose.connect(MONGO_URL);
+  console.log(`MongoDB connected to ${mongoose.connection.host}/${mongoose.connection.name}`);
 };
+
 module.exports = connectDB;

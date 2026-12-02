@@ -1,31 +1,28 @@
 let jwt = require("jsonwebtoken");
 let userModel = require("../Model/userSchema");
 const authMiddleware = async (req, res, next) => {
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith("Bearer")
-  ) {
-    let token = req.headers.authorization.split(" ")[1];
-    try {
-      let decoded = jwt.verify(token, process.env.JWT_SECRET);
+  const authorization = req.headers.authorization || "";
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!match) {
+    return res.status(401).json({ message: "Authentication required." });
+  }
 
-      req.user = await userModel.findById(decoded.id);
-      if (!req.user) {
-        return res.status(401).json({ message: "User not found" });
-      } 
-      next();
-    } catch (error) {
-      res.status(401).json({ message: "Invalid token" ,err:error.message});
+  try {
+    const decoded = jwt.verify(match[1], process.env.JWT_SECRET);
+    req.user = await userModel.findById(decoded.id);
+    if (!req.user) {
+      return res.status(401).json({ message: "User not found." });
     }
-  } else {
-    res.status(401).json({ message: "Access denied. No token provided." });
+    return next();
+  } catch {
+    return res.status(401).json({ message: "Invalid or expired token." });
   }
 };
 const adminMiddleware = async (req, res, next) => {
-    if(req.user && req.user.isAdmin === true){ //undefined
-        next();
-    }else{
-        res.status(403).json({ message: "Access denied. Admin only." });
-    }
-}
+  if (req.user && req.user.isAdmin === true) {
+    return next();
+  }
+  return res.status(403).json({ message: "Admin access required." });
+};
+
 module.exports = { authMiddleware, adminMiddleware };

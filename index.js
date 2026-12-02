@@ -1,25 +1,44 @@
-let express=require('express');
-var userRoute=require("./Routing/userRouting")
-var productRoute=require("./Routing/productRouter")
-var cartRoute=require("./Routing/cartRouter")
-let database=require('./Config/db');
-let cors=require('cors');
-var env=require("dotenv")
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
-var port =5000;
-env.config()
-let server=express();
-server.use(express.json());
-database();
-server.use(cors({
-  origin: 'http://localhost:5173',
-  credentials: true
-}));
+const express = require("express");
+const cors = require("cors");
+const connectDB = require("./Config/db");
+const userRoute = require("./Routing/userRouting");
+const productRoute = require("./Routing/productRouter");
+const cartRoute = require("./Routing/cartRouter");
 
-server.use("/auth",userRoute);
-server.use("/product",productRoute);
-server.use("/cart",cartRoute);
+const app = express();
+const port = Number(process.env.PORT) || 5000;
 
-server.listen(port,()=>{
-    console.log("server is a running successfully");
-})
+app.use(express.json());
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    credentials: true,
+  }),
+);
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", database: "connected" });
+});
+
+app.use("/auth", userRoute);
+app.use("/product", productRoute);
+app.use("/cart", cartRoute);
+
+const startServer = async () => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured.");
+  }
+
+  await connectDB();
+  app.listen(port, () => {
+    console.log(`API server listening on port ${port}`);
+  });
+};
+
+startServer().catch((error) => {
+  console.error("API startup failed:", error.message);
+  process.exit(1);
+});
