@@ -2,21 +2,22 @@
   "name": "kec-demo-backend",
   "version": "1.0.0",
   "description": "",
-  "homepage": "https://github.com/VINOTHKUMAR-V-K/KEC_demo_project#readme",
+  "homepage": "https://github.com/ghariprasath1024/mearnstackbackend#readme",
   "bugs": {
-    "url": "https://github.com/VINOTHKUMAR-V-K/KEC_demo_project/issues"
+    "url": "https://github.com/ghariprasath1024/mearnstackbackend/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/VINOTHKUMAR-V-K/KEC_demo_project.git"
+    "url": "git+https://github.com/ghariprasath1024/mearnstackbackend.git"
   },
   "license": "ISC",
-  "author": "vinoth",
+  "author": "Hariprasath",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon index.js"
+    "start": "node index.js",
+    "dev": "nodemon index.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
